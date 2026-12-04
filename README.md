@@ -1,6 +1,8 @@
+<img src="docs/launcher.png" alt="Clip Expiry Android launcher icon" width="104" height="104">
+
 # Clip Expiry
 
-Clear the Android system clipboard with one tap or on a recurring 30, 60, or 120 minute timer. Requires Android 9 or later.
+Clear the Android system clipboard with one tap or on a recurring 30, 60, or 120 minute timer. If a clear comes due while the phone is locked, it waits for you to unlock it. You can see the next scheduled clear in the app. Requires Android 9 or later.
 
 ## Install with Obtainium
 
