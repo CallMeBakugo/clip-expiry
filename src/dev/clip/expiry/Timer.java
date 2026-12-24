@@ -56,12 +56,17 @@ final class Timer {
     }
 
     void reconcile(boolean restarted) {
-        if (!enabled() || (!restarted && !permitted())) return;
+        if (!enabled()) return;
         long now = SystemClock.elapsedRealtime();
-        if (restarted || due() == 0) {
+        long deadline = due();
+        // If we missed BOOT_COMPLETED, the old clock can leave more than one interval ahead.
+        if (restarted || deadline == 0 || deadline > now + minutes() * MINUTE) {
             configure(true, minutes());
-        } else if (due() > now) {
-            schedule(due());
+            return;
+        }
+        if (!permitted()) return;
+        if (deadline > now) {
+            schedule(deadline);
         } else {
             KeyguardManager lock = context.getSystemService(KeyguardManager.class);
             PowerManager power = context.getSystemService(PowerManager.class);
