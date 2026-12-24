@@ -56,7 +56,7 @@ final class Timer {
     }
 
     void reconcile(boolean restarted) {
-        if (!enabled() || !permitted()) return;
+        if (!enabled() || (!restarted && !permitted())) return;
         long now = SystemClock.elapsedRealtime();
         if (restarted || due() == 0) {
             configure(true, minutes());
