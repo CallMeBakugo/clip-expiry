@@ -19,9 +19,9 @@ In Obtainium, open **Add App** and paste `https://github.com/CallMeBakugo/clip-e
 - Tap **Clear clipboard now** to remove the current item immediately.
 - For a recurring clear, choose an interval and turn on **Automatic clearing**. On Android 12 and later, allow **Alarms & reminders** if prompted. The app displays the next scheduled clear or tells you when the timer needs permission.
 - The timer starts when you enable automatic clearing or change the interval. Each scheduled clear removes whatever is on the clipboard at that moment, including something you just copied. Manual clears leave the schedule in place.
-- If the screen is off or the phone is locked, the clear remains due. The app checks again at one-minute intervals while the phone is awake. Its alarms let a sleeping phone stay asleep. After a reboot the selected interval starts afresh. If you force-stop the app, open it again to resume scheduling.
+- If the screen is off or the phone is locked, the clear remains due. The app checks again at one-minute intervals while the phone is awake. Its alarms let a sleeping phone stay asleep. After a reboot the selected interval starts afresh. If you force-stop the app, reopen it to resume the existing timer. A clear already due on the same boot runs once the phone is awake and unlocked.
 
-Clip Expiry only calls Android's clipboard clearing API. It never reads or stores copied content. It saves timer settings and the time of the last clear locally. The APK requests no network, accessibility, or keyboard access. Android may also clear the clipboard earlier using its own timeout.
+Clip Expiry only calls Android's clipboard clearing API. It never reads or stores copied content. It saves timer settings, the deadline, the Android boot count for that deadline, and the time of the last clear locally. The APK requests no network, accessibility, or keyboard access. Android may also clear the clipboard earlier using its own timeout.
 
 ## Build
 

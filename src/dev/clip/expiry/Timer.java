@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.provider.Settings;
 
 final class Timer {
     static final String TICK = "dev.clip.expiry.TICK";
@@ -31,6 +32,14 @@ final class Timer {
         return Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms();
     }
 
+    private int bootCount() {
+        try {
+            return Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+        } catch (SecurityException unavailable) {
+            return -1;
+        }
+    }
+
     private PendingIntent tick() {
         Intent intent = new Intent(context, TimerReceiver.class).setAction(TICK);
         return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
@@ -39,7 +48,7 @@ final class Timer {
     void configure(boolean enabled, int minutes) {
         long due = enabled ? SystemClock.elapsedRealtime() + minutes * MINUTE : 0;
         prefs.edit().putBoolean("enabled", enabled).putInt("minutes", minutes)
-            .putLong("due", due).apply();
+            .putLong("due", due).putInt("boot", enabled ? bootCount() : -1).apply();
         if (enabled) schedule(due);
         else alarms.cancel(tick());
     }
@@ -55,15 +64,20 @@ final class Timer {
         }
     }
 
-    void reconcile(boolean restarted) {
+    void reconcile(boolean bootBroadcast) {
         if (!enabled()) return;
         long now = SystemClock.elapsedRealtime();
         long deadline = due();
-        // If we missed BOOT_COMPLETED, the old clock can leave more than one interval ahead.
+        // Android 15+ also sends BOOT_COMPLETED after a force-stop on the same boot.
+        int boot = bootCount();
+        int savedBoot = prefs.getInt("boot", -1);
+        boolean restarted = boot >= 0 && savedBoot >= 0 ? boot != savedBoot : bootBroadcast;
+        // Bound legacy deadlines even when we missed the boot broadcast.
         if (restarted || deadline == 0 || deadline > now + minutes() * MINUTE) {
             configure(true, minutes());
             return;
         }
+        if (savedBoot < 0 && boot >= 0) prefs.edit().putInt("boot", boot).apply();
         if (!permitted()) return;
         if (deadline > now) {
             schedule(deadline);
